@@ -48,7 +48,15 @@ jobs:
         run: poetry install -n --no-root
 
       - name: Run tests
-        run: poetry run pytest -v -m smoke
+        run: poetry run pytest -v -m smoke --junitxml=reports/smoke.xml
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: reports/
+          retention-days: 14
 
 
 
