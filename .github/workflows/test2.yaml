@@ -29,23 +29,23 @@ on:
 jobs:
   smoke:
     name: Smoke Tests
-    if: github.event_name != 'workflow_dispatch' || github.test_scope == 'smoke'
+    if: github.event_name != 'workflow_dispatch' || inputs.test_scope == 'smoke'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@4
+      - uses: actions/checkout@v4
 
       - name: Install Poetry
         run: pipx install poetry
 
       - name: Install python
-        uses: actions/setup-python@5
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: poetry
 
       - name: Install dependencies
-        run: poetry install -no-interaction --no-root
+        run: poetry install -n --no-root
 
       - name: Run tests
         run: poetry run pytest -v -m smoke
