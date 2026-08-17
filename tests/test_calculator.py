@@ -2,11 +2,11 @@ import pytest
 
 from src.calculator import add, divide
 
-
+@pytest.mark.smoke
 def test_add():
     assert add(2, 3) == 5
 
-
+@pytest.mark.smoke
 def test_divide():
     assert divide(10, 2) == 5
 
