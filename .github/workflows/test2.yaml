@@ -1,0 +1,64 @@
+name: Run Tests
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Type Env Url"
+        type: string
+        default: "https://somehost.com"
+        required: true
+      headless:
+        type: boolean
+        required: true
+        default: true
+      test_scope:
+        type: choice
+        required: true
+        default: smoke
+        options:
+          - smoke
+          - regression
+
+
+jobs:
+  smoke:
+    name: Smoke Tests
+    if: github.event_name != 'workflow_dispatch' || inputs.test_scope == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: poetry
+
+      - name: Install dependencies
+        run: poetry install -n --no-root
+
+      - name: Run tests
+        run: poetry run pytest -v -m smoke --junitxml=reports/smoke.xml
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: reports/
+          retention-days: 14
+
+
+
+
+
